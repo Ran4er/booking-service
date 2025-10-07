@@ -1,0 +1,34 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bookings
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  booking:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/bookings?sslmode=disable
+      REDIS_ADDR: redis:6379
+      GRPC_ADDR: :50051
+    ports:
+      - "50051:50051"
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  pg-data: {}

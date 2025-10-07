@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package booking.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Ran4er/booking-service/api/booking/v1;bookingv1";
+
+service BookingService {
+  rpc CreateBooking(CreateBookingRequest) returns (CreateBookingResponse);
+  rpc GetBooking(GetBookingRequest) returns (Booking);
+  rpc ListBookings(ListBookingsRequest) returns (ListBookingsResponse);
+  rpc CancelBooking(CancelBookingRequest) returns (CancelBookingResponse);
+}
+
+message Booking {
+  string id = 1;
+  string user_id = 2;
+  string service_id = 3;
+  google.protobuf.Timestamp start_time = 4; // UTC
+  google.protobuf.Timestamp end_time = 5;
+  string timezone = 6; // IANA zone
+  string status = 7;
+  string metadata_json = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message CreateBookingRequest {
+  string user_id = 1;
+  string service_id = 2;
+  google.protobuf.Timestamp start_time = 3; // UTC
+  google.protobuf.Timestamp end_time = 4;
+  string timezone = 5;
+  string idempotency_key = 6;
+  string metadata = 7;
+}
+
+message CreateBookingResponse {
+  Booking booking = 1;
+  bool created = 2; // false if idempotent repeat
+}
+
+message GetBookingRequest { string id = 1; }
+
+message ListBookingsRequest { string user_id = 1; int32 limit = 2; int32 offset = 3; }
+
+message ListBookingsResponse { repeated Booking bookings = 1; }
+
+message CancelBookingRequest {
+  string id = 1;
+  string user_id = 2;
+}
+
+message CancelBookingResponse {
+  Booking booking = 1;
+}
